@@ -29,3 +29,16 @@ Historical `README.txt` and `REVIEW.md` describe the packet at build time. Their
 - Partner intake: https://replit.com/partners — existing 13 October attempt has no confirmed receipt; do not duplicate it.
 
 Source checked 26 November 2026. Public artifact hosting is not an official Replit submission. Existing Sendar-owned technical review: https://github.com/Thutos/sendar-agent-skills/pull/1.
+
+## Offline check of a downloaded report
+
+This repository now includes the unchanged Sendar offline verifier **0.1.8** and exact original packet ZIP in `review-tools/`. After an authorized host run, download the JSON from Preview and check it on your own computer (Python 3 standard library only):
+
+```sh
+python3 -B review-tools/verify_report.py review-tools/sendar-replit-review-0.1.7.zip /path/to/downloaded-report.json
+```
+
+Expected archive SHA256: `c36d26903e58d308209b57565edefd916f7dfdabd277288ea60a1e5d6aa31275`.
+A zero exit status means report/source integrity only. It does **not** establish where the code ran: a local or forged matching report can pass. Independently retain dated Replit Preview/Console capture and project URL; separately observe actual Agent skill discovery. No verifier result resolves the existing receipt, billing or access gates.
+
+CI runs this same CLI against the freshly generated local report, rejects an altered report and exercises malformed/oversized/symlink archives. These are GitHub mock checks, not Replit host acceptance. The verifier is a distribution wrapper; all 13 original packet files and packet version 0.1.7 remain unchanged.

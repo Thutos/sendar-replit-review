@@ -23,6 +23,7 @@ jobs:
           from pathlib import Path
           packet = json.loads(Path('packet-files.json').read_text())
           assert packet['packet_version'] == '0.1.7'
+          assert hashlib.sha256(Path('review-tools/sendar-replit-review-0.1.7.zip').read_bytes()).hexdigest() == packet['archive_sha256']
           for name, expected in packet['files'].items():
               assert hashlib.sha256(Path(name).read_bytes()).hexdigest() == expected, name
           print('PASS: all 13 frozen packet files match recorded SHA-256')
@@ -30,5 +31,22 @@ jobs:
       - run: npm test
       - run: npm run review
       - run: npm run test:preview
+      - name: Verify generated report offline and fail closed for altered evidence
+        run: |
+          python3 -B review-tools/verify_report.py review-tools/sendar-replit-review-0.1.7.zip review-result.json
+          python3 -B -m unittest discover -s review-tools -v
+          python3 - <<'PYCODE'
+          import importlib.util, json
+          from pathlib import Path
+          spec = importlib.util.spec_from_file_location('report_verifier', 'review-tools/verify_report.py')
+          module = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(module)
+          archive = Path('review-tools/sendar-replit-review-0.1.7.zip')
+          report = json.loads(Path('review-result.json').read_text())
+          report['sha256']['preview.mjs'] = '0' * 64
+          result = module.verify(archive, report)
+          assert result['integrity'] == 'fail' and not result['host_execution_proven'], result
+          print('PASS: changed source hash rejected; no host attestation')
+          PYCODE
       - name: Scope
         run: echo 'Mock-only GitHub checks. NOT Replit host execution, Agent discovery, official submission, approval or listing. No credentials or live email sends.'
