@@ -42,3 +42,13 @@ Expected archive SHA256: `c36d26903e58d308209b57565edefd916f7dfdabd277288ea60a1e
 A zero exit status means report/source integrity only. It does **not** establish where the code ran: a local or forged matching report can pass. Independently retain dated Replit Preview/Console capture and project URL; separately observe actual Agent skill discovery. No verifier result resolves the existing receipt, billing or access gates.
 
 CI runs this same CLI against the freshly generated local report, rejects an altered report and exercises malformed/oversized/symlink archives. These are GitHub mock checks, not Replit host acceptance. The verifier is a distribution wrapper; all 13 original packet files and packet version 0.1.7 remain unchanged.
+
+### Index independently collected evidence
+
+After the existing no-charge/access gates are resolved and an actual run is observed, retain the downloaded report and dated capture together. The optional offline indexer records their hashes and supplied context without changing either input:
+
+```sh
+python3 -B review-tools/index_report.py downloaded-report.json dated-capture.png --project-url https://replit.com/@OWNER/PROJECT --observed-at 2026-12-03T09:00:00+02:00 --output evidence-index.json
+```
+
+The indexer pins the original archive, checks report integrity, requires a project URL and timezone-aware timestamp, rejects empty captures and refuses to overwrite an existing output. It does not inspect or authenticate capture contents. **All context is user-supplied; a local report and synthetic capture can pass.** Independently review provenance and retain the original files. Host execution remains unproven, Agent discovery unverified, and receipt/approval/listing unset. This Sendar-authored distribution helper is not part of the frozen 0.1.7 packet and makes no Replit affiliation claim.
