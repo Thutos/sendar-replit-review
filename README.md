@@ -52,3 +52,13 @@ python3 -B review-tools/index_report.py downloaded-report.json dated-capture.png
 ```
 
 The indexer pins the original archive, checks report integrity, requires a project URL and timezone-aware timestamp, rejects empty captures and refuses to overwrite an existing output. It does not inspect or authenticate capture contents. **All context is user-supplied; a local report and synthetic capture can pass.** Independently review provenance and retain the original files. Host execution remains unproven, Agent discovery unverified, and receipt/approval/listing unset. This Sendar-authored distribution helper is not part of the frozen 0.1.7 packet and makes no Replit affiliation claim.
+
+### Recheck a retained evidence bundle
+
+The Sendar-authored checker **0.1.0** revalidates the downloaded report against the pinned packet and compares the retained report/capture bytes and all index fields:
+
+```sh
+python3 -B review-tools/check_index.py evidence-index.json downloaded-report.json dated-capture.png
+```
+
+It rejects replaced or reformatted inputs, unsupported fields and modified approval/host claims. It performs no network access and does not modify evidence. A passing result proves only internal consistency, not authentic host origin: replacing all inputs and recomputing an index remains possible. Preserve independently collected originals; this is not a signature, receipt or Replit acceptance. Original packet 0.1.7 and verifier 0.1.8 remain unchanged.
