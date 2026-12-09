@@ -1,12 +1,13 @@
 """Verify retained evidence bytes against an offline index; never attest host origin."""
 import argparse
 import json
+from strict_json import loads
 from pathlib import Path
 from index_report import index
 
 
 def check(index_path, report_path, capture_path):
-    recorded = json.loads(Path(index_path).read_text())
+    recorded = loads(Path(index_path).read_text())
     if not isinstance(recorded, dict):
         raise ValueError('Index must be an object')
     for key in ('project_url', 'observed_at'):

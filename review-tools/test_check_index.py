@@ -41,4 +41,25 @@ class CheckIndexTests(unittest.TestCase):
     def test_missing_capture_rejected(self):
         self.capture.unlink()
         with self.assertRaises(OSError): check(self.path, self.report, self.capture)
+    def test_conflicting_top_level_index_claim_rejected(self):
+        # Last-key-wins parsing previously hid the first host-origin claim.
+        self.path.write_text('{"host_execution_proven":true,' + json.dumps(self.record)[1:])
+        with self.assertRaisesRegex(ValueError, 'Duplicate JSON'):
+            check(self.path, self.report, self.capture)
+    def test_nested_duplicate_report_field_rejected(self):
+        data = self.report.read_text()
+        data = data.replace('"sha256": {', '"sha256": {"preview.mjs":"forged",', 1)
+        self.assertNotEqual(data, self.report.read_text())
+        self.report.write_text(data)
+        with self.assertRaisesRegex(ValueError, 'Duplicate JSON'):
+            index(self.report, self.capture, self.record['project_url'], self.record['observed_at'])
+    def test_non_json_constants_rejected_before_integrity(self):
+        for constant in ['NaN', 'Infinity', '-Infinity']:
+            with self.subTest(constant=constant):
+                self.path.write_text('{"extra":' + constant + '}')
+                with self.assertRaisesRegex(ValueError, 'Non-JSON numeric'):
+                    check(self.path, self.report, self.capture)
+                self.report.write_text('{"extra":' + constant + '}')
+                with self.assertRaisesRegex(ValueError, 'Non-JSON numeric'):
+                    index(self.report, self.capture, self.record['project_url'], self.record['observed_at'])
 if __name__ == '__main__': unittest.main()

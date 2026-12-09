@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+from strict_json import loads
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -21,7 +22,7 @@ def index(report_path, capture_path, project_url, observed_at):
     if hashlib.sha256(archive.read_bytes()).hexdigest() != PIN:
         raise ValueError('Not the pinned 0.1.7 archive')
     report_bytes = Path(report_path).read_bytes()
-    result = verify(archive, json.loads(report_bytes))
+    result = verify(archive, loads(report_bytes))
     if result['integrity'] != 'pass':
         raise ValueError('Report integrity failed')
     capture = Path(capture_path).read_bytes()
