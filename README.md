@@ -55,10 +55,12 @@ The indexer pins the original archive, checks report integrity, requires a proje
 
 ### Recheck a retained evidence bundle
 
-The Sendar-authored checker **0.1.0** revalidates the downloaded report against the pinned packet and compares the retained report/capture bytes and all index fields:
+The Sendar-authored checker **0.1.1** revalidates the downloaded report against the pinned packet and compares the retained report/capture bytes and all index fields:
 
 ```sh
 python3 -B review-tools/check_index.py evidence-index.json downloaded-report.json dated-capture.png
 ```
 
 It rejects replaced or reformatted inputs, unsupported fields and modified approval/host claims. It performs no network access and does not modify evidence. A passing result proves only internal consistency, not authentic host origin: replacing all inputs and recomputing an index remains possible. Preserve independently collected originals; this is not a signature, receipt or Replit acceptance. Original packet 0.1.7 and verifier 0.1.8 remain unchanged.
+
+Checker 0.1.1 and the indexer reject duplicate JSON object keys at every depth and non-JSON numeric constants (NaN/Infinity). This prevents last-key-wins parsing from hiding conflicting evidence claims. Valid existing index 0.1.0 files remain supported. The standalone verifier 0.1.8 is unchanged; use the indexer/checker for this additional retained-bundle check. No host provenance or approval is established.
