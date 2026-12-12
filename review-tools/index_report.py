@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import re
 from strict_json import loads
 from datetime import datetime
 from pathlib import Path
@@ -11,11 +12,14 @@ from verify_report import verify
 PIN = 'c36d26903e58d308209b57565edefd916f7dfdabd277288ea60a1e5d6aa31275'
 
 def index(report_path, capture_path, project_url, observed_at):
+    # Validate the original string: urlsplit silently discards ASCII controls.
+    # Retain only an unambiguous, canonical project reference, not URL aliases.
+    if not isinstance(project_url, str) or not re.fullmatch(
+            r'https://replit[.]com/@[A-Za-z0-9_-]+/[A-Za-z0-9_.~-]+', project_url):
+        raise ValueError('Expected canonical https://replit.com/@owner/project without escapes or controls')
     url = urlsplit(project_url)
-    if (url.scheme != 'https' or url.netloc != 'replit.com' or
-            not url.path.startswith('/@') or len(url.path.split('/')) != 3 or
-            not all(url.path.split('/')[1:]) or url.query or url.fragment):
-        raise ValueError('Expected https://replit.com/@owner/project without query or fragment')
+    if url.path.rsplit('/', 1)[-1] in ('.', '..'):
+        raise ValueError('Project name cannot be a dot path segment')
     if datetime.fromisoformat(observed_at.replace('Z', '+00:00')).tzinfo is None:
         raise ValueError('Observation timestamp requires timezone')
     archive = Path(__file__).with_name('sendar-replit-review-0.1.7.zip')
