@@ -26,6 +26,19 @@ class IndexTests(unittest.TestCase):
         for url in ('http://replit.com/@x/y', 'https://replit.com.evil/@x/y',
                     URL+'?token=secret', URL+'#fragment', 'https://replit.com/@x/', URL+'/extra'):
             with self.subTest(url=url), self.assertRaises(ValueError): self.run_index(url=url)
+    def test_empty_owner_controls_and_aliases_rejected(self):
+        for url in ('https://replit.com/@/project',
+                    'https://replit.com/@owner/.', 'https://replit.com/@owner/..',
+                    'https://replit.com/@owner/%2e%2e',
+                    'https://replit.com/@owner/project%2fother',
+                    'https://replit.com/@owner/project name',
+                    ' ' + URL, URL + '\n', URL.replace('@Thutos', '@Thu\ttos'),
+                    URL.replace('Review', 'Re\nview')):
+            with self.subTest(url=repr(url)), self.assertRaises(ValueError):
+                self.run_index(url=url)
+    def test_canonical_context_preserved_exactly(self):
+        url = 'https://replit.com/@Owner_1/project-1.2_test~mock'
+        self.assertEqual(self.run_index(url=url)['project_url'], url)
     def test_timezone_required(self):
         with self.assertRaises(ValueError): self.run_index(date='2026-12-03T09:00:00')
     def test_altered_report_rejected(self):
