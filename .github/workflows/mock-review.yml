@@ -48,5 +48,37 @@ jobs:
           assert result['integrity'] == 'fail' and not result['host_execution_proven'], result
           print('PASS: changed source hash rejected; no host attestation')
           PYCODE
+      - name: Package explicitly scoped CI review evidence
+        run: |
+          mkdir ci-evidence
+          cp review-result.json packet-files.json ci-evidence/
+          node --version > ci-evidence/node-version.txt
+          python3 - <<'PYCODE'
+          import hashlib, json, os
+          from pathlib import Path
+          root = Path('ci-evidence')
+          metadata = {
+              'evidence_version': '0.1.0',
+              'scope': 'GitHub Ubuntu mock checks only; NOT Replit host acceptance',
+              'packet_version': '0.1.7',
+              'commit': os.environ['GITHUB_SHA'],
+              'run_url': f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}",
+              'files_sha256': {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(root.iterdir())},
+              'host_execution_proven': False,
+              'agent_discovery': 'not_verified',
+              'official_submission': False,
+              'approval': None,
+              'public_listing': None,
+              'real_email_sends': 0,
+          }
+          (root / 'scope.json').write_text(json.dumps(metadata, indent=2) + '\n')
+          PYCODE
+      - name: Retain successful mock evidence for independent review
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: github-mock-only-node-${{ matrix.node }}-${{ github.sha }}
+          path: ci-evidence/
+          if-no-files-found: error
+          retention-days: 14
       - name: Scope
         run: echo 'Mock-only GitHub checks. NOT Replit host execution, Agent discovery, official submission, approval or listing. No credentials or live email sends.'

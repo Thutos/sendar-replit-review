@@ -68,3 +68,7 @@ Checker 0.1.1 and the indexer reject duplicate JSON object keys at every depth a
 ### Project-context validation (12 December 2026)
 
 The distribution indexer/checker 0.1.2 rejects empty owners, dot path segments, percent-encoded aliases, whitespace and control characters in the supplied project URL. Use the canonical `https://replit.com/@owner/project` form (ASCII letters, digits, underscores or hyphens for owner; unreserved ASCII characters for project). This intentionally narrow input format is not a claim about every URL Replit supports. Existing canonical indexes remain compatible. URL validation does not authenticate the project or its execution. Frozen packet 0.1.7, index format 0.1.0 and standalone verifier 0.1.8 are unchanged.
+
+### Downloadable CI baseline (24 December 2026)
+
+Successful matrix jobs now retain a 14-day `github-mock-only-node-*` artifact containing the freshly generated report, frozen-file inventory, Node version and SHA-256 index. `scope.json` records the exact GitHub commit and run URL and explicitly leaves Replit host execution, Agent discovery, official submission, approval and listing unproven. Download from the corresponding GitHub Actions run to compare the local/GitHub baseline with independently collected host evidence; never present this artifact as a Replit capture. No original packet files or versions changed.
