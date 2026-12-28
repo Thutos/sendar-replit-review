@@ -31,6 +31,8 @@ jobs:
       - run: npm test
       - run: npm run review
       - run: npm run test:preview
+      - name: Exercise actual Run entrypoint in a separate process
+        run: node --test review-tools/test_preview_entrypoint.mjs
       - name: Verify generated report offline and fail closed for altered evidence
         run: |
           python3 -B review-tools/verify_report.py review-tools/sendar-replit-review-0.1.7.zip review-result.json
